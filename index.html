@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine 💖</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffe6f0, #fff7fa);
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.97);
+      width: 90%;
+      max-width: 360px;
+      padding: 32px 22px;
+      border-radius: 34px;
+      text-align: center;
+      box-shadow: 0 30px 60px rgba(255,140,170,0.3);
+      animation: pop 0.8s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 10px;
+      color: #ff5c8a;
+    }
+
+    p {
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      color: #555;
+    }
+
+    .gif {
+      width: 170px;
+      border-radius: 26px;
+      margin: 14px 0 18px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 90px;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 14px 32px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff5c8a, #ff8fb1);
+      color: white;
+      box-shadow: 0 10px 25px rgba(255,92,138,0.45);
+    }
+
+    #noBtn {
+      background-color: #f3f3f3;
+      color: #777;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .heart {
+      position: fixed;
+      font-size: 22px;
+      animation: fall 3.2s linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px); opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    .final-photo {
+      width: 240px;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 28px;
+      margin-top: 16px;
+      box-shadow: 0 15px 35px rgba(255,92,138,0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card"></div>
+
+  <!-- Audio file -->
+  <audio id="valentineAudio" loop>
+    <source src="elvis.mp3" type="audio/mp3">
+  </audio>
+
+  <script>
+    /* ===== PERSONALIZE ===== */
+    const valentineName = "gian, my baby asawa";
+    const finalMessage = "Thank you for loving, caring, understanding and choosing me. I love you, always. 💗";
+    const couplePhoto = "https://i.imgur.com/3QWNUAf.jpeg"; // replace with your direct image link
+
+    /* ===== EXTRA CUTE SCENES ===== */
+    const scenes = [
+      `
+      <h1>hiii ${valentineName} 💕</h1>
+      <p>for the most precious man of my life…</p>
+      <img src="https://media1.tenor.com/m/HsN-t1DAce4AAAAC/cosytales-love.gif" class="gif">
+      <div class="buttons"><button id="yesBtn">Tap ✨</button></div>
+      `,
+      `
+      <h1>babyy 🥺</h1>
+      <p>If there were no words<br>No way to speak<br>I would still hear you<br>If there were no tears<br>No way to feel inside<br>I'd still feel for you</p>
+      <img src="https://media.tenor.com/Es4-xgmxMCYAAAAi/cosytales-chibi.gif" class="gif">
+      <div class="buttons"><button id="yesBtn">Keep going 💭</button></div>
+      `,
+      `
+      <h1>because honestly, i love you so much 💌</h1>
+      <p>That even if the sun refused to shine<br>Even if romance ran out of rhyme<br>You would still have my heart until the end of time<br>You're all I need, my love, my Valentine</p>
+      <img src="https://media.tenor.com/4XuyEUtrRCoAAAAj/kiss-cute.gif" class="gif">
+      <div class="buttons"><button id="yesBtn">One more 🥹</button></div>
+      `,
+      `
+      <h1>so baby, with all my heart, i would like to ask you 😌</h1>
+      <p>Will you be my Valentine?</p>
+      <img src="https://media1.tenor.com/m/VcR7PqtHqkkAAAAC/besos.gif" class="gif">
+      <div class="buttons">
+        <button id="yesBtn">Yes 💖</button>
+        <button id="noBtn">No 😢</button>
+      </div>
+      `
+    ];
+
+    let sceneIndex = 0;
+    const card = document.getElementById('card');
+    const audio = document.getElementById('valentineAudio');
+
+    // Start audio on first user interaction (click/tap)
+    document.addEventListener('click', function playAudio() {
+        audio.play().catch(e => console.log("Audio play blocked:", e));
+        document.removeEventListener('click', playAudio);
+    });
+
+    function renderScene() {
+      card.innerHTML = scenes[sceneIndex];
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+
+      if (yesBtn) yesBtn.onclick = () => sceneIndex < scenes.length - 1 ? (sceneIndex++, renderScene()) : showFinal();
+
+      if (noBtn) {
+        let noScale = 1, yesScale = 1;
+        noBtn.onmouseover = () => {
+          noScale = Math.max(0.35, noScale - 0.1);
+          const x = Math.random() * 200 - 100;
+          const y = Math.random() * 200 - 100;
+          noBtn.style.transform = `translate(${x}px, ${y}px) scale(${noScale})`;
+          yesScale += 0.08;
+          yesBtn.style.transform = `scale(${yesScale})`;
+        };
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '💖';
+      heart.style.left = Math.random() * 100 + 'vw';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 3000);
+    }
+
+    function showFinal() {
+      const interval = setInterval(createHeart, 120);
+      document.body.innerHTML = `
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;background:linear-gradient(135deg,#ffe6f0,#fff7fa);font-family:Poppins,sans-serif;text-align:center;padding:20px;">
+          <h1 style="font-size:2.6rem;color:#ff5c8a;">YAY!!! 💕</h1>
+          <p style="font-size:1.25rem;max-width:320px;">${finalMessage}</p>
+          <img src="${couplePhoto}" class="final-photo">
+        </div>
+      `;
+      setTimeout(() => clearInterval(interval), 3500);
+    }
+
+    renderScene();
+  </script>
+
+</body>
+</html>
